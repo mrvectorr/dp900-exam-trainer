@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Free, open-source Microsoft Azure Data Fundamentals (DP-900) Exam Simulator & Fast-Track Trainer with 510+ questions, explanations, and memory tips." />
+  <title>DP-900 Exam Simulator &amp; Free Study Trainer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-title-row">
+          <span class="logo-pill">AZ</span>
+          <h1>DP-900 Exam Simulator</h1>
+          <span class="badge badge-ms" id="totalCountBadge">510 Qs</span>
+          <span class="badge badge-free">Free &amp; Open Source</span>
+        </div>
+        <p>Microsoft Azure Data Fundamentals (2026 Syllabus) • Official Labs • Instant Explanations &amp; Memory Tips</p>
+      </div>
+      <div class="nav-tabs">
+        <button class="btn active" id="tabQuizBtn" onclick="switchTab('quiz')">🎯 Quiz &amp; Exam Sim</button>
+        <button class="btn" id="tabCheatBtn" onclick="switchTab('cheat')">💡 Cheat Sheet</button>
+        <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" title="Toggle Light/Dark theme">☀️</button>
+        <button class="btn btn-sm" onclick="resetProgress()" title="Clear saved progress">🗑️ Reset</button>
+      </div>
+    </header>
+
+    <!-- QUIZ VIEW -->
+    <div id="quizView">
+      <div class="controls">
+        <div class="control-group">
+          <span class="control-label">Mode:</span>
+          <select id="modeSelect" onchange="startSession(true)">
+            <option value="learn">⚡ Fast Learn (Instant Explanation + Tip)</option>
+            <option value="exam">⏱️ Real Exam Sim (50 Qs • 45 Min • 700/1000)</option>
+            <option value="weak">🔥 Weak-Spot Trainer (Wrong + ⭐ Flagged)</option>
+          </select>
+
+          <span class="control-label">Domain:</span>
+          <select id="filterSelect" onchange="startSession(true)">
+            <option value="all">All Domains (510)</option>
+            <option value="mslearn">Microsoft Learn Assessments (73)</option>
+            <option value="labs">Official MS Learn Labs (11)</option>
+            <option value="core">Core Data &amp; Roles (25–30%)</option>
+            <option value="analytics">Analytics, Fabric &amp; Power BI (25–30%)</option>
+            <option value="relational">Relational Data &amp; SQL (20–25%)</option>
+            <option value="nonrelational">Non-Relational: Storage &amp; Cosmos DB (15–20%)</option>
+          </select>
+
+          <span class="control-label">Difficulty:</span>
+          <select id="diffSelect" onchange="startSession(true)">
+            <option value="all">All Difficulties</option>
+            <option value="hard">🔥 Hard / Scenario Traps Only</option>
+            <option value="standard">Standard Only</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <button class="btn btn-sm" onclick="startSession(true)">🔀 Shuffle &amp; Restart</button>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div class="stat-val" id="statPos">1 / 510</div>
+          <div class="stat-lbl">Question</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statScore">0%</div>
+          <div class="stat-lbl">Accuracy</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statWeak">0</div>
+          <div class="stat-lbl">Wrong / ⭐ Flagged</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statTimer">--:--</div>
+          <div class="stat-lbl" id="statTimerLbl">Study Mode</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+
+      <div class="quiz-layout" id="quizLayout">
+        <div class="card" id="questionCard">
+          <div class="card-meta">
+            <div class="badges">
+              <span class="badge badge-ms" id="qSourceBadge">Microsoft Learn</span>
+              <span class="badge" id="qDomainBadge">Core Data &amp; Roles</span>
+              <span class="badge" id="qDiffBadge">Standard</span>
+              <span class="badge badge-multi hidden" id="qMultiBadge">Select TWO</span>
+            </div>
+            <button class="btn btn-sm" id="flagBtn" onclick="toggleFlag()">☆ Mark Unsure (F)</button>
+          </div>
+
+          <p class="q-text" id="qText">Loading...</p>
+          <div class="choices" id="choicesContainer"></div>
+
+          <div class="multi-submit-row hidden" id="multiSubmitRow">
+            <button class="btn btn-primary" onclick="submitMultiAnswer()">✔️ Check Answer (Enter)</button>
+          </div>
+
+          <div class="feedback-panel" id="feedbackPanel">
+            <div class="result-banner" id="resultBanner"></div>
+            <div class="expl-box" id="explBox"></div>
+            <div class="esel-box" id="eselBox"></div>
+          </div>
+
+          <div class="card-footer">
+            <button class="btn" id="prevBtn" onclick="prevQuestion()">← Back</button>
+            <span class="kbd-hint">Keys: [1–4] Answer • [Enter / →] Next • [F] Flag Unsure</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary hidden" id="finishExamBtn" onclick="finishExam()">🏁 Submit Exam</button>
+              <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Next →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exam Question Navigator Grid -->
+        <aside class="nav-panel hidden" id="navPanel">
+          <h4>Exam Navigator</h4>
+          <div class="nav-grid" id="navGrid"></div>
+          <p class="nav-legend">🟦 Answered • 🟨 ⭐ Flagged</p>
+        </aside>
+      </div>
+
+      <div class="card summary-card hidden" id="summaryCard">
+        <h2 id="summaryTitle">Session Complete!</h2>
+        <div class="score-big" id="summaryScore">820 / 1000</div>
+        <p id="summarySubtitle" class="muted-text"></p>
+        <div class="domain-breakdown" id="domainBreakdown"></div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;">
+          <button class="btn btn-primary" onclick="reviewExamAnswers()">📖 Review All Answers &amp; Tips</button>
+          <button class="btn" onclick="reviewWeakSpots()">🔥 Practice Wrong &amp; ⭐ Flagged</button>
+          <button class="btn" onclick="startSession(true)">🔄 New Session</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHEAT SHEET VIEW -->
+    <div id="cheatView" class="hidden">
+      <div class="cheat-grid">
+        <div class="cheat-card">
+          <h3>1. Azure SQL Family (Exam Trap #1)</h3>
+          <ul>
+            <li><strong>Azure SQL Database (PaaS):</strong> New cloud apps, 99.995% SLA, Elastic Pools, <em>Serverless</em> (auto-pause), Hyperscale (100+ TB), built-in Defender &amp; auto-tuning.</li>
+            <li><strong>Azure SQL Managed Instance (PaaS):</strong> <em>Lift-and-shift</em> with minimal code changes + instance features (<code>Linked Servers</code>, <code>SQL Agent</code>, cross-DB queries, VNet-native).</li>
+            <li><strong>SQL Server on Azure VM (IaaS):</strong> <em>Full OS control</em> (Windows/Linux admin, RDP, SSRS/SSAS, legacy SQL versions), customer manages patches &amp; backups.</li>
+            <li><em>Memory Tip:</em> "New Cloud App = SQL DB | Lift-and-Shift without OS work = Managed Instance | Full OS Control = VM."</li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <h3>2. Cosmos DB — 6 APIs &amp; 5 Consistency Levels</h3>
+          <ul>
+            <li><strong>NoSQL (Core):</strong> JSON documents queried with <em>SQL syntax</em> (default for new apps!).</li>
+            <li><strong>MongoDB:</strong> <em>BSON</em> (Binary JSON) documents + MongoDB drivers.</li>
+            <li><strong>Apache Cassandra:</strong> <em>Column-family</em> wide tables + CQL.</li>
+            <li><strong>Apache Gremlin:</strong> <em>Graph</em> (Vertices &amp; Edges — social networks, recommendations).</li>
+            <li><strong>Table:</strong> <em>Key-Value</em> tables (global &amp; faster than Azure Table Storage).</li>
+            <li><strong>PostgreSQL:</strong> Globally distributed <em>relational</em> PostgreSQL (Citus sharding).</li>
+            <li><strong>5 Consistency Levels:</strong> Strong → Bounded Staleness → <em>Session (Default!)</em> → Consistent Prefix → Eventual.</li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <h3>3. Azure Storage, ADLS Gen2 &amp; Access Tiers</h3>
+          <ul>
+            <li><strong>Block Blobs:</strong> Standard files (videos, images, backups, Parquet).</li>
+            <li><strong>Page Blobs:</strong> Random read/write (e.g., VM disks / VHDs).</li>
+            <li><strong>Append Blobs:</strong> Append-only (audit &amp; event logs).</li>
+            <li><strong>Azure Files:</strong> Managed network shares via <em>SMB / NFS</em> + Azure File Sync.</li>
+            <li><strong>ADLS Gen2:</strong> Blob Storage + <em>Hierarchical Namespace (HNS)</em> + POSIX ACLs.</li>
+            <li><strong>Tiers:</strong> <code>Hot</code> (0d) → <code>Cool</code> (30d) → <code>Cold</code> (90d, still online!) → <code>Archive</code> (180d, <em>offline</em>, hours to rehydrate).</li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <h3>4. SQL Syntax &amp; Normalization</h3>
+          <ul>
+            <li><strong>DDL (Structure):</strong> <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code> (<em>CAD</em>).</li>
+            <li><strong>DML (Data):</strong> <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>MERGE</code> (<em>SIUD</em>).</li>
+            <li><strong>DCL (Permissions):</strong> <code>GRANT</code>, <code>REVOKE</code>, <code>DENY</code>.</li>
+            <li><strong>WHERE vs HAVING:</strong> <code>WHERE</code> filters rows before <code>GROUP BY</code>; <code>HAVING</code> filters aggregates (like <code>SUM()</code>) after <code>GROUP BY</code>.</li>
+            <li><strong>Clustered Index:</strong> Physical row sort order (only 1 per table!).</li>
+            <li><strong>Normalization:</strong> 1NF (atomic values) → 3NF (no transitive dependencies) → eliminates redundancy (OLTP).</li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <h3>5. Microsoft Fabric &amp; Real-Time Intelligence</h3>
+          <ul>
+            <li><strong>OneLake:</strong> "OneDrive for Data" (built on ADLS Gen2, open <em>Delta Parquet</em>, <em>Shortcuts</em> to S3/ADLS without copying!).</li>
+            <li><strong>Lakehouse vs Warehouse:</strong> Lakehouse = <code>Files/</code> + <code>Tables/</code> + Spark + read-only SQL endpoint; Warehouse = full T-SQL (INSERT/UPDATE) + Star Schema.</li>
+            <li><strong>Real-Time Intelligence:</strong> <em>Eventstream</em> (ingest) → <em>Eventhouse / KQL Database</em> (store &amp; query with KQL <code>|</code>) → <em>Real-Time Dashboard</em> &amp; <em>Activator</em> (alerts).</li>
+            <li><strong>Stream Analytics Windows:</strong> Tumbling (no overlap), Hopping (overlapping), Sliding (fires on events), Session (activity gap), Snapshot (same timestamp).</li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <h3>6. Power BI, Data Roles &amp; Purview</h3>
+          <ul>
+            <li><strong>Power BI Star Schema:</strong> Fact table (numbers) in the center, Dimension tables (who/where/when) around it.</li>
+            <li><strong>Storage Modes:</strong> Import (RAM, fastest), DirectQuery (live SQL), <em>Direct Lake</em> (reads OneLake Delta directly at Import speed!).</li>
+            <li><strong>Languages:</strong> Power Query = <code>M</code> | Semantic Model = <code>DAX</code> (prefer Measures over Calculated Columns).</li>
+            <li><strong>Visuals:</strong> Trend = Line | Correlation = Scatter | Root Cause = Key Influencers / Decomposition Tree | Pipeline = Funnel.</li>
+            <li><strong>Roles:</strong> DBA (security/backups), Data Engineer (pipelines/cleaning), Data Analyst (Power BI), Purview (catalog/lineage/classification).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span>Open-source DP-900 study project • MIT License • Built for learners worldwide</span>
+    </footer>
+  </div>
+
+  <script src="data/bank-core.js"></script>
+  <script src="data/bank-relational.js"></script>
+  <script src="data/bank-nonrelational.js"></script>
+  <script src="data/bank-analytics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
